@@ -106,6 +106,18 @@ export default function PropertyDetailsForm() {
     }
   };
 
+  const handleStepClick = (stepId: number) => {
+    // Allow navigation to completed steps, current step, or next step if current is completed
+    const canNavigate = completedSteps.includes(stepId) || 
+                       stepId === currentStep || 
+                       (completedSteps.includes(currentStep) && stepId === currentStep + 1);
+    
+    if (canNavigate) {
+      console.log(`Navigating to step: ${stepId}`);
+      setCurrentStep(stepId);
+    }
+  };
+
   const canNextStep1 = dealData.propertyDetails.address.trim().length > 0;
   const canNextStep2 = dealData.financing.purchasePrice > 0 && dealData.financing.interestRate > 0;
   const canNextStep3 = true; // Development costs are optional
@@ -118,6 +130,7 @@ export default function PropertyDetailsForm() {
         steps={steps}
         currentStep={currentStep}
         completedSteps={completedSteps}
+        onStepClick={handleStepClick}
       />
 
       <div className="min-h-[500px]">

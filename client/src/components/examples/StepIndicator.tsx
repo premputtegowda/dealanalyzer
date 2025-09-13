@@ -25,6 +25,7 @@ export default function StepIndicatorExample() {
         steps={steps}
         currentStep={2}
         completedSteps={[1]}
+        onStepClick={(stepId) => console.log(`Step ${stepId} clicked`)}
       />
     </div>
   );

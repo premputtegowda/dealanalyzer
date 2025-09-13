@@ -10,9 +10,10 @@ interface StepIndicatorProps {
   steps: Step[];
   currentStep: number;
   completedSteps: number[];
+  onStepClick?: (stepId: number) => void;
 }
 
-export default function StepIndicator({ steps, currentStep, completedSteps }: StepIndicatorProps) {
+export default function StepIndicator({ steps, currentStep, completedSteps, onStepClick }: StepIndicatorProps) {
   return (
     <div className="w-full mb-6 sm:mb-8">
       <div className="flex items-center justify-between">
@@ -21,16 +22,21 @@ export default function StepIndicator({ steps, currentStep, completedSteps }: St
           const isCompleted = completedSteps.includes(step.id);
           const isLast = index === steps.length - 1;
 
+          const canClick = onStepClick && (isCompleted || isActive || currentStep > step.id);
+
           return (
             <div key={step.id} className="flex items-center flex-1">
-              <div className="flex flex-col items-center">
-                <div className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-colors ${
+              <div 
+                className={`flex flex-col items-center ${canClick ? 'cursor-pointer' : ''}`}
+                onClick={() => canClick && onStepClick(step.id)}
+              >
+                <div className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-all ${
                   isCompleted
                     ? "bg-primary border-primary text-primary-foreground"
                     : isActive
                     ? "border-primary text-primary bg-background"
                     : "border-border text-muted-foreground bg-background"
-                }`}>
+                } ${canClick ? 'hover:border-primary hover:scale-105' : ''}`}>
                   {isCompleted ? (
                     <CheckCircle className="w-4 h-4 sm:w-6 sm:h-6" />
                   ) : (
@@ -38,9 +44,9 @@ export default function StepIndicator({ steps, currentStep, completedSteps }: St
                   )}
                 </div>
                 <div className="mt-1 sm:mt-2 text-center">
-                  <p className={`text-xs sm:text-sm font-medium ${
+                  <p className={`text-xs sm:text-sm font-medium transition-colors ${
                     isActive ? "text-primary" : isCompleted ? "text-foreground" : "text-muted-foreground"
-                  }`}>
+                  } ${canClick ? 'hover:text-primary' : ''}`}>
                     {step.title}
                   </p>
                   <p className="text-xs text-muted-foreground hidden sm:block">
