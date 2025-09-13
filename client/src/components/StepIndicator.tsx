@@ -42,28 +42,45 @@ export default function StepIndicator({ steps, currentStep, completedSteps, onSt
           const activeStepElement = stepElements[activeStepIndex + 1]; // +1 to skip sr-only div
           
           if (activeStepElement) {
-            // Use improved scroll calculation for better centering
             const container = scrollContainerRef.current;
             const containerRect = container.getBoundingClientRect();
-            const elementRect = activeStepElement.getBoundingClientRect();
             
-            // Calculate the position to center the element
-            const containerCenter = containerRect.left + containerRect.width / 2;
-            const elementCenter = elementRect.left + elementRect.width / 2;
-            const scrollOffset = elementCenter - containerCenter;
+            // Determine which two elements to show
+            const isLastStep = activeStepIndex === steps.length - 1;
+            let primaryElementIndex, secondaryElementIndex;
             
-            let targetScrollLeft = container.scrollLeft + scrollOffset;
+            if (isLastStep) {
+              // For last step: show previous + current
+              primaryElementIndex = activeStepIndex - 1;
+              secondaryElementIndex = activeStepIndex;
+            } else {
+              // For other steps: show current + next
+              primaryElementIndex = activeStepIndex;
+              secondaryElementIndex = activeStepIndex + 1;
+            }
             
-            // Ensure scroll position stays within bounds
-            const maxScrollLeft = container.scrollWidth - container.clientWidth;
-            targetScrollLeft = Math.max(0, Math.min(targetScrollLeft, maxScrollLeft));
+            const primaryElement = stepElements[primaryElementIndex + 1]; // +1 for sr-only div
+            const secondaryElement = stepElements[secondaryElementIndex + 1]; // +1 for sr-only div
             
-            // Only scroll if there's a meaningful difference
-            if (Math.abs(container.scrollLeft - targetScrollLeft) > 10) {
-              container.scrollTo({
-                left: targetScrollLeft,
-                behavior: 'smooth'
-              });
+            if (primaryElement && secondaryElement) {
+              // Calculate positioning to show both elements
+              const primaryRect = primaryElement.getBoundingClientRect();
+              const secondaryRect = secondaryElement.getBoundingClientRect();
+              
+              // Position so primary element is at the left edge with some padding
+              const targetScrollLeft = container.scrollLeft + (primaryRect.left - containerRect.left) - 24; // 24px padding
+              
+              // Ensure scroll position stays within bounds
+              const maxScrollLeft = container.scrollWidth - container.clientWidth;
+              const boundedScrollLeft = Math.max(0, Math.min(targetScrollLeft, maxScrollLeft));
+              
+              // Only scroll if there's a meaningful difference
+              if (Math.abs(container.scrollLeft - boundedScrollLeft) > 10) {
+                container.scrollTo({
+                  left: boundedScrollLeft,
+                  behavior: 'smooth'
+                });
+              }
             }
           }
           
