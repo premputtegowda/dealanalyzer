@@ -1,15 +1,27 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Plus } from "lucide-react";
-import { type PropertyDetails, type PropertyType, type Unit, type Financing, type RealEstateDeal } from "@shared/schema";
-import FormSection from "./FormSection";
-import PropertyTypeSelector from "./PropertyTypeSelector";
-import UnitCard from "./UnitCard";
+import { type PropertyDetails, type Financing, type RealEstateDeal } from "@shared/schema";
+import StepIndicator from "./StepIndicator";
+import PropertyDetailsStep from "./PropertyDetailsStep";
 import FinancingForm from "./FinancingForm";
+import StepNavigation from "./StepNavigation";
+
+const steps = [
+  {
+    id: 1,
+    title: "Property Details",
+    description: "Basic information and units"
+  },
+  {
+    id: 2,
+    title: "Financing",
+    description: "Loan and payment details"
+  }
+];
 
 export default function PropertyDetailsForm() {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  
   const [dealData, setDealData] = useState<RealEstateDeal>({
     propertyDetails: {
       address: "",
@@ -40,73 +52,10 @@ export default function PropertyDetailsForm() {
     },
   });
 
-  const handleAddressChange = (address: string) => {
+  const handlePropertyDetailsChange = (propertyDetails: PropertyDetails) => {
     setDealData(prev => ({
       ...prev,
-      propertyDetails: { ...prev.propertyDetails, address }
-    }));
-  };
-
-  const handlePropertyTypeChange = (propertyType: PropertyType) => {
-    console.log(`Property type changed to: ${propertyType}`);
-    setDealData(prev => {
-      // If changing from multifamily to single family, keep only first unit
-      if (propertyType === "single-family" && prev.propertyDetails.units.length > 1) {
-        return {
-          ...prev,
-          propertyDetails: {
-            ...prev.propertyDetails,
-            propertyType,
-            units: [prev.propertyDetails.units[0]],
-          }
-        };
-      }
-      return {
-        ...prev,
-        propertyDetails: { ...prev.propertyDetails, propertyType }
-      };
-    });
-  };
-
-  const handleUnitUpdate = (unitId: string, updatedUnit: Unit) => {
-    console.log(`Unit ${unitId} updated:`, updatedUnit);
-    setDealData(prev => ({
-      ...prev,
-      propertyDetails: {
-        ...prev.propertyDetails,
-        units: prev.propertyDetails.units.map(unit => 
-          unit.id === unitId ? updatedUnit : unit
-        ),
-      }
-    }));
-  };
-
-  const handleAddUnit = () => {
-    const newUnit: Unit = {
-      id: Date.now().toString(),
-      bedrooms: 0,
-      bathrooms: 0,
-      squareFeet: undefined,
-      rent: undefined,
-    };
-    console.log("Adding new unit:", newUnit);
-    setDealData(prev => ({
-      ...prev,
-      propertyDetails: {
-        ...prev.propertyDetails,
-        units: [...prev.propertyDetails.units, newUnit],
-      }
-    }));
-  };
-
-  const handleRemoveUnit = (unitId: string) => {
-    console.log(`Removing unit: ${unitId}`);
-    setDealData(prev => ({
-      ...prev,
-      propertyDetails: {
-        ...prev.propertyDetails,
-        units: prev.propertyDetails.units.filter(unit => unit.id !== unitId),
-      }
+      propertyDetails
     }));
   };
 
@@ -117,98 +66,62 @@ export default function PropertyDetailsForm() {
     }));
   };
 
-  const canAddUnits = dealData.propertyDetails.propertyType === "multifamily";
-  const canRemoveUnits = dealData.propertyDetails.units.length > 1;
+  const handleNext = () => {
+    // Mark current step as completed
+    if (!completedSteps.includes(currentStep)) {
+      setCompletedSteps(prev => [...prev, currentStep]);
+    }
+    
+    if (currentStep < steps.length) {
+      setCurrentStep(prev => prev + 1);
+    } else {
+      // Final step - complete the analysis
+      console.log("Complete deal data:", dealData);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentStep > 1) {
+      setCurrentStep(prev => prev - 1);
+    }
+  };
+
+  const canNextStep1 = dealData.propertyDetails.address.trim().length > 0;
+  const canNextStep2 = dealData.financing.purchasePrice > 0 && dealData.financing.interestRate > 0;
+  
+  const canNext = currentStep === 1 ? canNextStep1 : canNextStep2;
 
   return (
     <div className="space-y-6">
-      {/* Basic Property Information */}
-      <FormSection 
-        title="Property Information" 
-        description="Enter the basic details about the property"
-      >
-        <div className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="address" className="text-sm font-medium text-foreground">
-              Property Address *
-            </Label>
-            <Input
-              id="address"
-              type="text"
-              value={dealData.propertyDetails.address}
-              onChange={(e) => handleAddressChange(e.target.value)}
-              placeholder="123 Main St, City, State 12345"
-              data-testid="input-address"
-              className="w-full"
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-foreground">
-              Property Type *
-            </Label>
-            <PropertyTypeSelector 
-              selectedType={dealData.propertyDetails.propertyType}
-              onTypeChange={handlePropertyTypeChange}
-            />
-          </div>
-        </div>
-      </FormSection>
-
-      {/* Units Section */}
-      <FormSection 
-        title="Unit Details" 
-        description={canAddUnits ? "Configure each unit in your multifamily property" : "Configure your property details"}
-      >
-        <div className="space-y-4">
-          {dealData.propertyDetails.units.map((unit, index) => (
-            <UnitCard
-              key={unit.id}
-              unit={unit}
-              onUpdate={(updatedUnit) => handleUnitUpdate(unit.id, updatedUnit)}
-              onRemove={canRemoveUnits ? () => handleRemoveUnit(unit.id) : undefined}
-              showRemove={canRemoveUnits}
-              unitNumber={canAddUnits ? index + 1 : undefined}
-            />
-          ))}
-          
-          {canAddUnits && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleAddUnit}
-              className="w-full border-dashed border-2 h-12 hover-elevate"
-              data-testid="button-add-unit"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Another Unit
-            </Button>
-          )}
-        </div>
-      </FormSection>
-
-      {/* Financing Section */}
-      <FinancingForm 
-        data={dealData.financing}
-        onChange={handleFinancingChange}
+      <StepIndicator 
+        steps={steps}
+        currentStep={currentStep}
+        completedSteps={completedSteps}
       />
 
-      {/* Form Actions */}
-      <div className="flex justify-end gap-3">
-        <Button 
-          variant="outline" 
-          onClick={() => console.log("Deal saved as draft")}
-          data-testid="button-save-draft"
-        >
-          Save Draft
-        </Button>
-        <Button 
-          onClick={() => console.log("Complete deal data:", dealData)}
-          data-testid="button-continue"
-        >
-          Continue to Analysis
-        </Button>
+      <div className="min-h-[500px]">
+        {currentStep === 1 && (
+          <PropertyDetailsStep
+            data={dealData.propertyDetails}
+            onChange={handlePropertyDetailsChange}
+          />
+        )}
+
+        {currentStep === 2 && (
+          <FinancingForm 
+            data={dealData.financing}
+            onChange={handleFinancingChange}
+          />
+        )}
       </div>
+
+      <StepNavigation
+        currentStep={currentStep}
+        totalSteps={steps.length}
+        onNext={handleNext}
+        onPrevious={handlePrevious}
+        canNext={canNext}
+      />
     </div>
   );
 }
