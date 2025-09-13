@@ -34,6 +34,28 @@ export const propertyDetailsSchema = z.object({
   units: z.array(unitSchema).min(1, "At least one unit is required"),
 });
 
+export const financingSchema = z.object({
+  purchasePrice: z.number().min(0, "Purchase price must be positive"),
+  downPaymentType: z.enum(["amount", "percentage"]),
+  downPaymentAmount: z.number().min(0),
+  downPaymentPercentage: z.number().min(0).max(100),
+  loanAmount: z.number().min(0),
+  interestRate: z.number().min(0).max(50),
+  loanTermYears: z.number().min(1).max(50),
+  monthlyPayment: z.number().min(0),
+  pmiRate: z.number().min(0).max(10).optional(),
+  closingCosts: z.number().min(0).optional(),
+  propertyTaxes: z.number().min(0).optional(),
+  insurance: z.number().min(0).optional(),
+});
+
+export const realEstateDealSchema = z.object({
+  propertyDetails: propertyDetailsSchema,
+  financing: financingSchema,
+});
+
 export type PropertyType = z.infer<typeof propertyTypeEnum>;
 export type Unit = z.infer<typeof unitSchema>;
 export type PropertyDetails = z.infer<typeof propertyDetailsSchema>;
+export type Financing = z.infer<typeof financingSchema>;
+export type RealEstateDeal = z.infer<typeof realEstateDealSchema>;
