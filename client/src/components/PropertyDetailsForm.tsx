@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { type PropertyDetails, type Financing, type DevelopmentCosts, type RealEstateDeal } from "@shared/schema";
 import StepIndicator from "./StepIndicator";
 import PropertyDetailsStep from "./PropertyDetailsStep";
@@ -27,6 +27,11 @@ const steps = [
 export default function PropertyDetailsForm() {
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  
+  // Refs for scrolling to sections on mobile
+  const propertyDetailsRef = useRef<HTMLDivElement>(null);
+  const financingRef = useRef<HTMLDivElement>(null);
+  const developmentCostsRef = useRef<HTMLDivElement>(null);
   
   const [dealData, setDealData] = useState<RealEstateDeal>({
     propertyDetails: {
@@ -107,9 +112,23 @@ export default function PropertyDetailsForm() {
   };
 
   const handleStepClick = (stepId: number) => {
-    // Allow navigation to any step at any time
     console.log(`Navigating to step: ${stepId}`);
     setCurrentStep(stepId);
+    
+    // On mobile, scroll to the section instead of switching views
+    const isMobile = window.innerWidth < 768; // md breakpoint
+    if (isMobile) {
+      const refs = [propertyDetailsRef, financingRef, developmentCostsRef];
+      const targetRef = refs[stepId - 1];
+      
+      if (targetRef.current) {
+        targetRef.current.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start',
+          inline: 'nearest'
+        });
+      }
+    }
   };
 
   const canNextStep1 = dealData.propertyDetails.address.trim().length > 0;
@@ -127,36 +146,74 @@ export default function PropertyDetailsForm() {
         onStepClick={handleStepClick}
       />
 
-      <div className="min-h-[500px]">
-        {currentStep === 1 && (
+      {/* Desktop: Step-based navigation */}
+      <div className="hidden md:block">
+        <div className="min-h-[500px]">
+          {currentStep === 1 && (
+            <PropertyDetailsStep
+              data={dealData.propertyDetails}
+              onChange={handlePropertyDetailsChange}
+            />
+          )}
+
+          {currentStep === 2 && (
+            <FinancingForm 
+              data={dealData.financing}
+              onChange={handleFinancingChange}
+            />
+          )}
+
+          {currentStep === 3 && (
+            <DevelopmentCostsForm 
+              data={dealData.developmentCosts}
+              onChange={handleDevelopmentCostsChange}
+            />
+          )}
+        </div>
+
+        <StepNavigation
+          currentStep={currentStep}
+          totalSteps={steps.length}
+          onNext={handleNext}
+          onPrevious={handlePrevious}
+          canNext={canNext}
+        />
+      </div>
+
+      {/* Mobile: Scrollable sections */}
+      <div className="md:hidden space-y-8">
+        <div ref={propertyDetailsRef} className="scroll-mt-20" data-testid="section-property-details">
           <PropertyDetailsStep
             data={dealData.propertyDetails}
             onChange={handlePropertyDetailsChange}
           />
-        )}
+        </div>
 
-        {currentStep === 2 && (
+        <div ref={financingRef} className="scroll-mt-20" data-testid="section-financing">
           <FinancingForm 
             data={dealData.financing}
             onChange={handleFinancingChange}
           />
-        )}
+        </div>
 
-        {currentStep === 3 && (
+        <div ref={developmentCostsRef} className="scroll-mt-20" data-testid="section-development-costs">
           <DevelopmentCostsForm 
             data={dealData.developmentCosts}
             onChange={handleDevelopmentCostsChange}
           />
-        )}
-      </div>
+        </div>
 
-      <StepNavigation
-        currentStep={currentStep}
-        totalSteps={steps.length}
-        onNext={handleNext}
-        onPrevious={handlePrevious}
-        canNext={canNext}
-      />
+        {/* Mobile save button */}
+        <div className="sticky bottom-0 bg-background/80 backdrop-blur-sm border-t border-border p-4">
+          <button
+            onClick={() => console.log("Deal saved as draft")}
+            className="w-full bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium hover-elevate active-elevate-2"
+            data-testid="button-save-mobile"
+          >
+            Save Draft
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
