@@ -114,21 +114,6 @@ export default function PropertyDetailsForm() {
   const handleStepClick = (stepId: number) => {
     console.log(`Navigating to step: ${stepId}`);
     setCurrentStep(stepId);
-    
-    // On mobile, scroll to the section instead of switching views
-    const isMobile = window.innerWidth < 768; // md breakpoint
-    if (isMobile) {
-      const refs = [propertyDetailsRef, financingRef, developmentCostsRef];
-      const targetRef = refs[stepId - 1];
-      
-      if (targetRef.current) {
-        targetRef.current.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'start',
-          inline: 'nearest'
-        });
-      }
-    }
   };
 
   const canNextStep1 = dealData.propertyDetails.address.trim().length > 0;
@@ -146,31 +131,32 @@ export default function PropertyDetailsForm() {
         onStepClick={handleStepClick}
       />
 
-      {/* Desktop: Step-based navigation */}
+      {/* Main content area - single section view for all screen sizes */}
+      <div className="min-h-[500px]">
+        {currentStep === 1 && (
+          <PropertyDetailsStep
+            data={dealData.propertyDetails}
+            onChange={handlePropertyDetailsChange}
+          />
+        )}
+
+        {currentStep === 2 && (
+          <FinancingForm 
+            data={dealData.financing}
+            onChange={handleFinancingChange}
+          />
+        )}
+
+        {currentStep === 3 && (
+          <DevelopmentCostsForm 
+            data={dealData.developmentCosts}
+            onChange={handleDevelopmentCostsChange}
+          />
+        )}
+      </div>
+
+      {/* Navigation - visible on desktop, modified for mobile */}
       <div className="hidden md:block">
-        <div className="min-h-[500px]">
-          {currentStep === 1 && (
-            <PropertyDetailsStep
-              data={dealData.propertyDetails}
-              onChange={handlePropertyDetailsChange}
-            />
-          )}
-
-          {currentStep === 2 && (
-            <FinancingForm 
-              data={dealData.financing}
-              onChange={handleFinancingChange}
-            />
-          )}
-
-          {currentStep === 3 && (
-            <DevelopmentCostsForm 
-              data={dealData.developmentCosts}
-              onChange={handleDevelopmentCostsChange}
-            />
-          )}
-        </div>
-
         <StepNavigation
           currentStep={currentStep}
           totalSteps={steps.length}
@@ -180,38 +166,39 @@ export default function PropertyDetailsForm() {
         />
       </div>
 
-      {/* Mobile: Scrollable sections */}
-      <div className="md:hidden space-y-8">
-        <div ref={propertyDetailsRef} className="scroll-mt-20" data-testid="section-property-details">
-          <PropertyDetailsStep
-            data={dealData.propertyDetails}
-            onChange={handlePropertyDetailsChange}
-          />
-        </div>
-
-        <div ref={financingRef} className="scroll-mt-20" data-testid="section-financing">
-          <FinancingForm 
-            data={dealData.financing}
-            onChange={handleFinancingChange}
-          />
-        </div>
-
-        <div ref={developmentCostsRef} className="scroll-mt-20" data-testid="section-development-costs">
-          <DevelopmentCostsForm 
-            data={dealData.developmentCosts}
-            onChange={handleDevelopmentCostsChange}
-          />
-        </div>
-
-        {/* Mobile save button */}
+      {/* Mobile navigation */}
+      <div className="md:hidden">
         <div className="sticky bottom-0 bg-background/80 backdrop-blur-sm border-t border-border p-4">
-          <button
-            onClick={() => console.log("Deal saved as draft")}
-            className="w-full bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium hover-elevate active-elevate-2"
-            data-testid="button-save-mobile"
-          >
-            Save Draft
-          </button>
+          <div className="flex gap-3">
+            {currentStep > 1 && (
+              <button
+                onClick={handlePrevious}
+                className="flex-1 bg-secondary text-secondary-foreground py-3 px-4 rounded-md font-medium hover-elevate active-elevate-2"
+                data-testid="button-previous-mobile"
+              >
+                Previous
+              </button>
+            )}
+            
+            {currentStep < steps.length ? (
+              <button
+                onClick={handleNext}
+                disabled={!canNext}
+                className="flex-1 bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                data-testid="button-next-mobile"
+              >
+                Next
+              </button>
+            ) : (
+              <button
+                onClick={() => console.log("Deal saved as draft")}
+                className="flex-1 bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium hover-elevate active-elevate-2"
+                data-testid="button-save-mobile"
+              >
+                Save Draft
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
