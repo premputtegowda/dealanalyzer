@@ -174,13 +174,14 @@ export default function PropertyDetailsForm() {
 
       {/* Mobile navigation */}
       <div className="md:hidden">
-        <div className="sticky bottom-0 bg-background/80 backdrop-blur-sm border-t border-border p-4">
+        <div className="sticky bottom-0 bg-background border-t border-border p-4 z-50">
           <div className="flex gap-3">
             {currentStep > 1 && (
               <button
                 onClick={handlePrevious}
-                className="flex-1 bg-secondary text-secondary-foreground py-3 px-4 rounded-md font-medium hover-elevate active-elevate-2"
+                className="flex-1 bg-secondary text-secondary-foreground py-3 px-4 rounded-md font-medium transition-all duration-200 hover:bg-secondary/80 active:scale-95"
                 data-testid="button-previous-mobile"
+                style={{ pointerEvents: 'auto' }}
               >
                 Previous
               </button>
@@ -190,16 +191,18 @@ export default function PropertyDetailsForm() {
               <button
                 onClick={handleNext}
                 disabled={!canNext}
-                className="flex-1 bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium transition-all duration-200 hover:bg-primary/80 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
                 data-testid="button-next-mobile"
+                style={{ pointerEvents: canNext ? 'auto' : 'none' }}
               >
                 Next
               </button>
             ) : (
               <button
                 onClick={() => console.log("Deal saved as draft")}
-                className="flex-1 bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium hover-elevate active-elevate-2"
+                className="flex-1 bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium transition-all duration-200 hover:bg-primary/80 active:scale-95"
                 data-testid="button-save-mobile"
+                style={{ pointerEvents: 'auto' }}
               >
                 Save Draft
               </button>
