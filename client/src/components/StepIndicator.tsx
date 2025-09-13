@@ -30,21 +30,23 @@ export default function StepIndicator({ steps, currentStep, completedSteps, onSt
                 className={`flex flex-col items-center ${canClick ? 'cursor-pointer' : ''}`}
                 onClick={() => canClick && onStepClick(step.id)}
               >
-                <div className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-all ${
-                  isCompleted
-                    ? "bg-primary border-primary text-primary-foreground"
-                    : isActive
-                    ? "border-primary text-primary bg-background"
-                    : "border-border text-muted-foreground bg-background"
+                <div className={`flex items-center justify-center rounded-full border-2 transition-all ${
+                  isActive 
+                    ? "w-10 h-10 sm:w-12 sm:h-12 border-primary text-primary bg-background scale-110"
+                    : isCompleted
+                    ? "w-8 h-8 sm:w-10 sm:h-10 bg-primary border-primary text-primary-foreground"
+                    : "w-8 h-8 sm:w-10 sm:h-10 border-border text-muted-foreground bg-background"
                 } ${canClick ? 'hover:border-primary hover:scale-105' : ''}`}>
                   {isCompleted ? (
-                    <CheckCircle className="w-4 h-4 sm:w-6 sm:h-6" />
+                    <CheckCircle className={`${isActive ? 'w-5 h-5 sm:w-7 sm:h-7' : 'w-4 h-4 sm:w-6 sm:h-6'}`} />
                   ) : (
-                    <Circle className="w-4 h-4 sm:w-6 sm:h-6" />
+                    <Circle className={`${isActive ? 'w-5 h-5 sm:w-7 sm:h-7' : 'w-4 h-4 sm:w-6 sm:h-6'}`} />
                   )}
                 </div>
                 <div className="mt-1 sm:mt-2 text-center">
-                  <p className={`text-xs sm:text-sm font-medium transition-colors ${
+                  <p className={`font-medium transition-colors ${
+                    isActive ? "text-sm sm:text-base text-primary font-semibold" : "text-xs sm:text-sm"
+                  } ${
                     isActive ? "text-primary" : isCompleted ? "text-foreground" : "text-muted-foreground"
                   } ${canClick ? 'hover:text-primary' : ''}`}>
                     {step.title}
