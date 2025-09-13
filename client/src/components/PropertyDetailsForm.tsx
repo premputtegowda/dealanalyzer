@@ -132,26 +132,32 @@ export default function PropertyDetailsForm() {
       />
 
       {/* Main content area - single section view for all screen sizes */}
-      <div className="min-h-[500px]">
+      <div className="min-h-[500px] relative">
         {currentStep === 1 && (
-          <PropertyDetailsStep
-            data={dealData.propertyDetails}
-            onChange={handlePropertyDetailsChange}
-          />
+          <div className="animate-in fade-in duration-500 ease-in-out">
+            <PropertyDetailsStep
+              data={dealData.propertyDetails}
+              onChange={handlePropertyDetailsChange}
+            />
+          </div>
         )}
 
         {currentStep === 2 && (
-          <FinancingForm 
-            data={dealData.financing}
-            onChange={handleFinancingChange}
-          />
+          <div className="animate-in fade-in duration-500 ease-in-out">
+            <FinancingForm 
+              data={dealData.financing}
+              onChange={handleFinancingChange}
+            />
+          </div>
         )}
 
         {currentStep === 3 && (
-          <DevelopmentCostsForm 
-            data={dealData.developmentCosts}
-            onChange={handleDevelopmentCostsChange}
-          />
+          <div className="animate-in fade-in duration-500 ease-in-out">
+            <DevelopmentCostsForm 
+              data={dealData.developmentCosts}
+              onChange={handleDevelopmentCostsChange}
+            />
+          </div>
         )}
       </div>
 
