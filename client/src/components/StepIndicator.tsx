@@ -30,22 +30,49 @@ export default function StepIndicator({ steps, currentStep, completedSteps, onSt
     }
   };
 
-  // Auto-scroll to active step on mobile
+  // Auto-scroll to active step on mobile with improved centering
   useEffect(() => {
     if (scrollContainerRef.current) {
-      const activeStepIndex = steps.findIndex(step => step.id === currentStep);
-      const activeStepElement = scrollContainerRef.current.children[activeStepIndex] as HTMLElement;
-      
-      if (activeStepElement) {
-        activeStepElement.scrollIntoView({
-          behavior: 'smooth',
-          block: 'nearest',
-          inline: 'center'
-        });
-      }
-      
-      // Update scroll indicators after scroll
-      setTimeout(updateScrollState, 300);
+      // Wait for any animations to settle before scrolling
+      const timer = setTimeout(() => {
+        if (scrollContainerRef.current) {
+          const activeStepIndex = steps.findIndex(step => step.id === currentStep);
+          // Skip the sr-only div by adding 1 to the index
+          const stepElements = Array.from(scrollContainerRef.current.children) as HTMLElement[];
+          const activeStepElement = stepElements[activeStepIndex + 1]; // +1 to skip sr-only div
+          
+          if (activeStepElement) {
+            // Use improved scroll calculation for better centering
+            const container = scrollContainerRef.current;
+            const containerRect = container.getBoundingClientRect();
+            const elementRect = activeStepElement.getBoundingClientRect();
+            
+            // Calculate the position to center the element
+            const containerCenter = containerRect.left + containerRect.width / 2;
+            const elementCenter = elementRect.left + elementRect.width / 2;
+            const scrollOffset = elementCenter - containerCenter;
+            
+            let targetScrollLeft = container.scrollLeft + scrollOffset;
+            
+            // Ensure scroll position stays within bounds
+            const maxScrollLeft = container.scrollWidth - container.clientWidth;
+            targetScrollLeft = Math.max(0, Math.min(targetScrollLeft, maxScrollLeft));
+            
+            // Only scroll if there's a meaningful difference
+            if (Math.abs(container.scrollLeft - targetScrollLeft) > 10) {
+              container.scrollTo({
+                left: targetScrollLeft,
+                behavior: 'smooth'
+              });
+            }
+          }
+          
+          // Update scroll indicators after scroll
+          setTimeout(updateScrollState, 500);
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
     }
   }, [currentStep, steps]);
 
