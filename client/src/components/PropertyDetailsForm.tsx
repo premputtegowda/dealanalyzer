@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { type PropertyDetails, type Financing, type RealEstateDeal } from "@shared/schema";
+import { type PropertyDetails, type Financing, type DevelopmentCosts, type RealEstateDeal } from "@shared/schema";
 import StepIndicator from "./StepIndicator";
 import PropertyDetailsStep from "./PropertyDetailsStep";
 import FinancingForm from "./FinancingForm";
+import DevelopmentCostsForm from "./DevelopmentCostsForm";
 import StepNavigation from "./StepNavigation";
 
 const steps = [
@@ -15,6 +16,11 @@ const steps = [
     id: 2,
     title: "Financing",
     description: "Loan and payment details"
+  },
+  {
+    id: 3,
+    title: "Development Costs",
+    description: "Hard and soft costs"
   }
 ];
 
@@ -50,6 +56,13 @@ export default function PropertyDetailsForm() {
       propertyTaxes: undefined,
       insurance: undefined,
     },
+    developmentCosts: {
+      hardCosts: [],
+      softCosts: [],
+      totalHardCosts: 0,
+      totalSoftCosts: 0,
+      totalDevelopmentCosts: 0,
+    },
   });
 
   const handlePropertyDetailsChange = (propertyDetails: PropertyDetails) => {
@@ -63,6 +76,13 @@ export default function PropertyDetailsForm() {
     setDealData(prev => ({
       ...prev,
       financing
+    }));
+  };
+
+  const handleDevelopmentCostsChange = (developmentCosts: DevelopmentCosts) => {
+    setDealData(prev => ({
+      ...prev,
+      developmentCosts
     }));
   };
 
@@ -88,8 +108,9 @@ export default function PropertyDetailsForm() {
 
   const canNextStep1 = dealData.propertyDetails.address.trim().length > 0;
   const canNextStep2 = dealData.financing.purchasePrice > 0 && dealData.financing.interestRate > 0;
+  const canNextStep3 = true; // Development costs are optional
   
-  const canNext = currentStep === 1 ? canNextStep1 : canNextStep2;
+  const canNext = currentStep === 1 ? canNextStep1 : currentStep === 2 ? canNextStep2 : canNextStep3;
 
   return (
     <div className="space-y-6">
@@ -111,6 +132,13 @@ export default function PropertyDetailsForm() {
           <FinancingForm 
             data={dealData.financing}
             onChange={handleFinancingChange}
+          />
+        )}
+
+        {currentStep === 3 && (
+          <DevelopmentCostsForm 
+            data={dealData.developmentCosts}
+            onChange={handleDevelopmentCostsChange}
           />
         )}
       </div>

@@ -49,13 +49,30 @@ export const financingSchema = z.object({
   insurance: z.number().min(0).optional(),
 });
 
+export const costItemSchema = z.object({
+  id: z.string(),
+  description: z.string().min(1, "Description is required"),
+  amount: z.number().min(0, "Amount must be positive"),
+});
+
+export const developmentCostsSchema = z.object({
+  hardCosts: z.array(costItemSchema),
+  softCosts: z.array(costItemSchema),
+  totalHardCosts: z.number().min(0),
+  totalSoftCosts: z.number().min(0),
+  totalDevelopmentCosts: z.number().min(0),
+});
+
 export const realEstateDealSchema = z.object({
   propertyDetails: propertyDetailsSchema,
   financing: financingSchema,
+  developmentCosts: developmentCostsSchema,
 });
 
 export type PropertyType = z.infer<typeof propertyTypeEnum>;
 export type Unit = z.infer<typeof unitSchema>;
 export type PropertyDetails = z.infer<typeof propertyDetailsSchema>;
 export type Financing = z.infer<typeof financingSchema>;
+export type CostItem = z.infer<typeof costItemSchema>;
+export type DevelopmentCosts = z.infer<typeof developmentCostsSchema>;
 export type RealEstateDeal = z.infer<typeof realEstateDealSchema>;
