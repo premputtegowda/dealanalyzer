@@ -63,21 +63,25 @@ export default function StepIndicator({ steps, currentStep, completedSteps, onSt
             const secondaryElement = stepElements[secondaryElementIndex + 1]; // +1 for sr-only div
             
             if (primaryElement && secondaryElement) {
-              // Calculate positioning to show both elements
-              const primaryRect = primaryElement.getBoundingClientRect();
-              const secondaryRect = secondaryElement.getBoundingClientRect();
+              // Get the clicked element (always the active step)
+              const clickedElement = stepElements[activeStepIndex + 1]; // +1 for sr-only div
+              const clickedRect = clickedElement.getBoundingClientRect();
               
-              // Position so primary element is at the left edge with some padding
-              const targetScrollLeft = container.scrollLeft + (primaryRect.left - containerRect.left) - 24; // 24px padding
+              // Calculate position to center the clicked element
+              const containerCenter = containerRect.left + containerRect.width / 2;
+              const clickedCenter = clickedRect.left + clickedRect.width / 2;
+              const scrollOffset = clickedCenter - containerCenter;
+              
+              let targetScrollLeft = container.scrollLeft + scrollOffset;
               
               // Ensure scroll position stays within bounds
               const maxScrollLeft = container.scrollWidth - container.clientWidth;
-              const boundedScrollLeft = Math.max(0, Math.min(targetScrollLeft, maxScrollLeft));
+              targetScrollLeft = Math.max(0, Math.min(targetScrollLeft, maxScrollLeft));
               
               // Only scroll if there's a meaningful difference
-              if (Math.abs(container.scrollLeft - boundedScrollLeft) > 10) {
+              if (Math.abs(container.scrollLeft - targetScrollLeft) > 10) {
                 container.scrollTo({
-                  left: boundedScrollLeft,
+                  left: targetScrollLeft,
                   behavior: 'smooth'
                 });
               }
