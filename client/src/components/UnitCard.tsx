@@ -44,7 +44,7 @@ export default function UnitCard({ unit, onUpdate, onRemove, showRemove = false,
         )}
       </CardHeader>
       <CardContent className="pt-0">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor={`bedrooms-${unit.id}`} className="text-sm font-medium text-foreground">
               Bedrooms

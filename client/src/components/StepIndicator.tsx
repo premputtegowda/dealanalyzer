@@ -14,7 +14,7 @@ interface StepIndicatorProps {
 
 export default function StepIndicator({ steps, currentStep, completedSteps }: StepIndicatorProps) {
   return (
-    <div className="w-full mb-8">
+    <div className="w-full mb-6 sm:mb-8">
       <div className="flex items-center justify-between">
         {steps.map((step, index) => {
           const isActive = currentStep === step.id;
@@ -24,7 +24,7 @@ export default function StepIndicator({ steps, currentStep, completedSteps }: St
           return (
             <div key={step.id} className="flex items-center flex-1">
               <div className="flex flex-col items-center">
-                <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 transition-colors ${
+                <div className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-colors ${
                   isCompleted
                     ? "bg-primary border-primary text-primary-foreground"
                     : isActive
@@ -32,13 +32,13 @@ export default function StepIndicator({ steps, currentStep, completedSteps }: St
                     : "border-border text-muted-foreground bg-background"
                 }`}>
                   {isCompleted ? (
-                    <CheckCircle className="w-6 h-6" />
+                    <CheckCircle className="w-4 h-4 sm:w-6 sm:h-6" />
                   ) : (
-                    <Circle className="w-6 h-6" />
+                    <Circle className="w-4 h-4 sm:w-6 sm:h-6" />
                   )}
                 </div>
-                <div className="mt-2 text-center">
-                  <p className={`text-sm font-medium ${
+                <div className="mt-1 sm:mt-2 text-center">
+                  <p className={`text-xs sm:text-sm font-medium ${
                     isActive ? "text-primary" : isCompleted ? "text-foreground" : "text-muted-foreground"
                   }`}>
                     {step.title}
@@ -49,7 +49,7 @@ export default function StepIndicator({ steps, currentStep, completedSteps }: St
                 </div>
               </div>
               {!isLast && (
-                <div className={`flex-1 h-0.5 mx-4 transition-colors ${
+                <div className={`flex-1 h-0.5 mx-2 sm:mx-4 transition-colors ${
                   isCompleted ? "bg-primary" : "bg-border"
                 }`} />
               )}

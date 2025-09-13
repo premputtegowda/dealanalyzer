@@ -91,12 +91,12 @@ export default function FinancingForm({ data, onChange }: FinancingFormProps) {
         <div className="space-y-4">
           <Label className="text-sm font-medium text-foreground">Down Payment</Label>
           
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <Select 
               value={financing.downPaymentType} 
               onValueChange={(value: "amount" | "percentage") => updateFinancing({ downPaymentType: value })}
             >
-              <SelectTrigger className="w-32" data-testid="select-down-payment-type">
+              <SelectTrigger className="w-full sm:w-32" data-testid="select-down-payment-type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -114,7 +114,7 @@ export default function FinancingForm({ data, onChange }: FinancingFormProps) {
                 onChange={(e) => updateFinancing({ downPaymentAmount: Number(e.target.value) || 0 })}
                 placeholder="$0"
                 data-testid="input-down-payment-amount"
-                className="flex-1"
+                className="w-full sm:flex-1"
               />
             ) : (
               <Input
@@ -126,7 +126,7 @@ export default function FinancingForm({ data, onChange }: FinancingFormProps) {
                 onChange={(e) => updateFinancing({ downPaymentPercentage: Number(e.target.value) || 0 })}
                 placeholder="0%"
                 data-testid="input-down-payment-percentage"
-                className="flex-1"
+                className="w-full sm:flex-1"
               />
             )}
           </div>
@@ -205,9 +205,9 @@ export default function FinancingForm({ data, onChange }: FinancingFormProps) {
 
         {/* Additional Costs */}
         <div className="border-t border-border pt-6">
-          <h4 className="text-lg font-medium text-foreground mb-4">Additional Costs (Optional)</h4>
+          <h4 className="text-base sm:text-lg font-medium text-foreground mb-4">Additional Costs (Optional)</h4>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="pmi-rate" className="text-sm font-medium text-foreground">
                 PMI Rate (%)
@@ -281,9 +281,9 @@ export default function FinancingForm({ data, onChange }: FinancingFormProps) {
 
         {/* Summary */}
         {financing.purchasePrice > 0 && (
-          <div className="bg-accent/50 rounded-md p-4 border border-accent-border">
+          <div className="bg-accent/50 rounded-md p-3 sm:p-4 border border-accent-border">
             <h4 className="text-sm font-medium text-foreground mb-2">Financing Summary</h4>
-            <div className="grid grid-cols-2 gap-2 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
               <div className="text-muted-foreground">Purchase Price:</div>
               <div className="font-medium text-foreground">{formatCurrency(financing.purchasePrice)}</div>
               
