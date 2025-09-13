@@ -76,3 +76,30 @@ export type Financing = z.infer<typeof financingSchema>;
 export type CostItem = z.infer<typeof costItemSchema>;
 export type DevelopmentCosts = z.infer<typeof developmentCostsSchema>;
 export type RealEstateDeal = z.infer<typeof realEstateDealSchema>;
+
+// Deal Management Schema
+export const dealSchema = z.object({
+  id: z.string(),
+  title: z.string().min(1, "Title is required"),
+  data: realEstateDealSchema,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const insertDealSchema = dealSchema.omit({ 
+  id: true, 
+  createdAt: true, 
+  updatedAt: true 
+}).extend({
+  title: z.string().optional(), // Optional - can be auto-generated from address
+});
+
+export const updateDealSchema = dealSchema.omit({ 
+  id: true, 
+  createdAt: true, 
+  updatedAt: true 
+}).partial();
+
+export type Deal = z.infer<typeof dealSchema>;
+export type InsertDeal = z.infer<typeof insertDealSchema>;
+export type UpdateDeal = z.infer<typeof updateDealSchema>;
