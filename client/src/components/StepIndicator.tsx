@@ -30,62 +30,22 @@ export default function StepIndicator({ steps, currentStep, completedSteps, onSt
     }
   };
 
-  // Auto-scroll to active step on mobile with improved centering
+  // Auto-scroll to active step on mobile with proper centering
   useEffect(() => {
     if (scrollContainerRef.current) {
       // Wait for any animations to settle before scrolling
       const timer = setTimeout(() => {
         if (scrollContainerRef.current) {
-          const activeStepIndex = steps.findIndex(step => step.id === currentStep);
-          // Skip the sr-only div by adding 1 to the index
-          const stepElements = Array.from(scrollContainerRef.current.children) as HTMLElement[];
-          const activeStepElement = stepElements[activeStepIndex + 1]; // +1 to skip sr-only div
+          // Find the active step element using data attribute
+          const activeStepElement = scrollContainerRef.current.querySelector(`[data-step-id="${currentStep}"]`);
           
           if (activeStepElement) {
-            const container = scrollContainerRef.current;
-            const containerRect = container.getBoundingClientRect();
-            
-            // Determine which two elements to show
-            const isLastStep = activeStepIndex === steps.length - 1;
-            let primaryElementIndex, secondaryElementIndex;
-            
-            if (isLastStep) {
-              // For last step: show previous + current
-              primaryElementIndex = activeStepIndex - 1;
-              secondaryElementIndex = activeStepIndex;
-            } else {
-              // For other steps: show current + next
-              primaryElementIndex = activeStepIndex;
-              secondaryElementIndex = activeStepIndex + 1;
-            }
-            
-            const primaryElement = stepElements[primaryElementIndex + 1]; // +1 for sr-only div
-            const secondaryElement = stepElements[secondaryElementIndex + 1]; // +1 for sr-only div
-            
-            if (primaryElement && secondaryElement) {
-              // Get the clicked element (always the active step)
-              const clickedElement = stepElements[activeStepIndex + 1]; // +1 for sr-only div
-              const clickedRect = clickedElement.getBoundingClientRect();
-              
-              // Calculate position to center the clicked element
-              const containerCenter = containerRect.left + containerRect.width / 2;
-              const clickedCenter = clickedRect.left + clickedRect.width / 2;
-              const scrollOffset = clickedCenter - containerCenter;
-              
-              let targetScrollLeft = container.scrollLeft + scrollOffset;
-              
-              // Ensure scroll position stays within bounds
-              const maxScrollLeft = container.scrollWidth - container.clientWidth;
-              targetScrollLeft = Math.max(0, Math.min(targetScrollLeft, maxScrollLeft));
-              
-              // Only scroll if there's a meaningful difference
-              if (Math.abs(container.scrollLeft - targetScrollLeft) > 10) {
-                container.scrollTo({
-                  left: targetScrollLeft,
-                  behavior: 'smooth'
-                });
-              }
-            }
+            // Use scrollIntoView for precise centering
+            activeStepElement.scrollIntoView({
+              behavior: 'smooth',
+              inline: 'center',
+              block: 'nearest'
+            });
           }
           
           // Update scroll indicators after scroll
@@ -216,6 +176,9 @@ export default function StepIndicator({ steps, currentStep, completedSteps, onSt
             </div>
           )}
           
+          <div className="sr-only" aria-live="polite">
+            Swipe horizontally to view more steps
+          </div>
           <div 
             ref={scrollContainerRef}
             className="flex gap-6 overflow-x-auto pb-4 px-6 scrollbar-hide"
@@ -227,9 +190,6 @@ export default function StepIndicator({ steps, currentStep, completedSteps, onSt
             aria-label="Step navigation"
             aria-roledescription="scrollable list"
           >
-            <div className="sr-only" aria-live="polite">
-              Swipe horizontally to view more steps
-            </div>
             {steps.map((step) => {
               const isActive = currentStep === step.id;
               const isCompleted = completedSteps.includes(step.id);
@@ -237,9 +197,13 @@ export default function StepIndicator({ steps, currentStep, completedSteps, onSt
 
               return (
                 <div 
-                  key={step.id} 
-                  className="flex flex-col items-center min-w-[120px] flex-shrink-0"
-                  style={{ scrollSnapAlign: 'center' }}
+                  key={step.id}
+                  data-step-id={step.id} 
+                  className="flex flex-col items-center flex-shrink-0"
+                  style={{ 
+                    scrollSnapAlign: 'center',
+                    width: 'calc((100vw - 48px) / 2 - 12px)'
+                  }}
                   onClick={() => canClick && onStepClick(step.id)}
                 >
                   <div className={`flex items-center justify-center rounded-full border-2 transition-all duration-500 ease-in-out ${
@@ -256,14 +220,14 @@ export default function StepIndicator({ steps, currentStep, completedSteps, onSt
                     )}
                   </div>
                   <div className="mt-2 text-center">
-                    <p className={`font-medium transition-all duration-500 ease-in-out whitespace-nowrap ${
+                    <p className={`font-medium transition-all duration-500 ease-in-out truncate ${
                       isActive ? "text-sm text-primary font-semibold" : "text-xs"
                     } ${
                       isActive ? "text-primary" : isCompleted ? "text-foreground" : "text-muted-foreground"
                     } ${canClick ? 'hover:text-primary' : ''}`}>
                       {step.title}
                     </p>
-                    <p className="text-xs text-muted-foreground transition-all duration-500 ease-in-out whitespace-nowrap">
+                    <p className="text-xs text-muted-foreground transition-all duration-500 ease-in-out truncate">
                       {step.description}
                     </p>
                   </div>
