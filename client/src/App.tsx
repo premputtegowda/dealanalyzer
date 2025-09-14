@@ -8,6 +8,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import Home from "@/pages/Home";
 import SavedDeals from "@/pages/SavedDeals";
+import DealEditor from "@/pages/DealEditor";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -15,7 +16,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/deals/new" component={Home} />
-      <Route path="/deals/:id" component={Home} />
+      <Route path="/deals/:id" component={DealEditor} />
       <Route path="/deals" component={SavedDeals} />
       <Route component={NotFound} />
     </Switch>

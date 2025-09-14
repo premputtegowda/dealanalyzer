@@ -33,10 +33,11 @@ const steps = [
 interface PropertyDetailsFormProps {
   initialData?: RealEstateDeal;
   dealId?: string;
+  title?: string;
   onSave?: (id: string) => void;
 }
 
-export default function PropertyDetailsForm({ initialData, dealId, onSave }: PropertyDetailsFormProps) {
+export default function PropertyDetailsForm({ initialData, dealId, title, onSave }: PropertyDetailsFormProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [, setLocation] = useLocation();
@@ -91,13 +92,13 @@ export default function PropertyDetailsForm({ initialData, dealId, onSave }: Pro
   useEffect(() => {
     if (initialData) {
       setDealData(initialData);
-      // If we have initialData, the deal title will be loaded from saved deal via parent
-      setDealTitle(initialData.propertyDetails.address || '');
+      // Use the saved deal title if provided, otherwise auto-generate from address
+      setDealTitle(title || initialData.propertyDetails.address || '');
     } else {
       setDealData(defaultDealData);
       setDealTitle('');
     }
-  }, [dealId, initialData]);
+  }, [dealId, initialData, title]);
 
   // Save deal mutation
   const saveDealMutation = useMutation({
