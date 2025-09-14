@@ -10,11 +10,17 @@ import UnitCard from "./UnitCard";
 interface PropertyDetailsStepProps {
   data: PropertyDetails;
   onChange: (data: PropertyDetails) => void;
+  title: string;
+  onTitleChange: (title: string) => void;
 }
 
-export default function PropertyDetailsStep({ data, onChange }: PropertyDetailsStepProps) {
+export default function PropertyDetailsStep({ data, onChange, title, onTitleChange }: PropertyDetailsStepProps) {
   const handleAddressChange = (address: string) => {
     onChange({ ...data, address });
+    // Auto-generate title from address if no title is set
+    if (!title && address.trim()) {
+      onTitleChange(address.trim());
+    }
   };
 
   const handlePropertyTypeChange = (propertyType: PropertyType) => {
@@ -75,6 +81,21 @@ export default function PropertyDetailsStep({ data, onChange }: PropertyDetailsS
         description="Enter the basic details about the property"
       >
         <div className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="title" className="text-sm font-medium text-foreground">
+              Deal Title *
+            </Label>
+            <Input
+              id="title"
+              type="text"
+              value={title}
+              onChange={(e) => onTitleChange(e.target.value)}
+              placeholder="Enter a name for this deal"
+              data-testid="input-title"
+              className="w-full"
+            />
+          </div>
+          
           <div className="space-y-2">
             <Label htmlFor="address" className="text-sm font-medium text-foreground">
               Property Address *

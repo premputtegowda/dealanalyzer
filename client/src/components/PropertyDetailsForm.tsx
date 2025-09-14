@@ -1,10 +1,16 @@
-import { useState, useRef } from "react";
-import { type PropertyDetails, type Financing, type DevelopmentCosts, type RealEstateDeal } from "@shared/schema";
+import { useState, useRef, useEffect } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { type PropertyDetails, type Financing, type DevelopmentCosts, type RealEstateDeal, type Deal } from "@shared/schema";
 import StepIndicator from "./StepIndicator";
 import PropertyDetailsStep from "./PropertyDetailsStep";
 import FinancingForm from "./FinancingForm";
 import DevelopmentCostsForm from "./DevelopmentCostsForm";
 import StepNavigation from "./StepNavigation";
+import { Button } from "@/components/ui/button";
+import { Save, Loader2 } from "lucide-react";
 
 const steps = [
   {
@@ -24,16 +30,23 @@ const steps = [
   }
 ];
 
-export default function PropertyDetailsForm() {
+interface PropertyDetailsFormProps {
+  initialData?: RealEstateDeal;
+  dealId?: string;
+  onSave?: (id: string) => void;
+}
+
+export default function PropertyDetailsForm({ initialData, dealId, onSave }: PropertyDetailsFormProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [, setLocation] = useLocation();
   
   // Refs for scrolling to sections on mobile
   const propertyDetailsRef = useRef<HTMLDivElement>(null);
   const financingRef = useRef<HTMLDivElement>(null);
   const developmentCostsRef = useRef<HTMLDivElement>(null);
   
-  const [dealData, setDealData] = useState<RealEstateDeal>({
+  const defaultDealData: RealEstateDeal = {
     propertyDetails: {
       address: "",
       propertyType: "single-family",
@@ -68,7 +81,80 @@ export default function PropertyDetailsForm() {
       totalSoftCosts: 0,
       totalDevelopmentCosts: 0,
     },
+  };
+
+  const [dealData, setDealData] = useState<RealEstateDeal>(initialData || defaultDealData);
+  const [dealTitle, setDealTitle] = useState<string>('');
+  const { toast } = useToast();
+
+  // Reset state when initialData changes (for editing different deals)
+  useEffect(() => {
+    if (initialData) {
+      setDealData(initialData);
+      // If we have initialData, the deal title will be loaded from saved deal via parent
+      setDealTitle(initialData.propertyDetails.address || '');
+    } else {
+      setDealData(defaultDealData);
+      setDealTitle('');
+    }
+  }, [dealId, initialData]);
+
+  // Save deal mutation
+  const saveDealMutation = useMutation({
+    mutationFn: async (payload: { data: RealEstateDeal, title?: string }): Promise<Deal> => {
+      let response: Response;
+      if (dealId) {
+        // Update existing deal
+        response = await apiRequest('PATCH', `/api/deals/${dealId}`, payload);
+      } else {
+        // Create new deal - auto-generate title from address if not provided
+        const dealPayload = {
+          ...payload,
+          title: payload.title || payload.data.propertyDetails.address || 'Untitled Deal'
+        };
+        response = await apiRequest('POST', '/api/deals', dealPayload);
+      }
+      return await response.json();
+    },
+    onSuccess: (savedDeal: Deal) => {
+      toast({
+        title: dealId ? "Deal updated" : "Deal saved",
+        description: `"${savedDeal.title}" has been ${dealId ? 'updated' : 'saved'} successfully.`
+      });
+      
+      // Invalidate cache
+      queryClient.invalidateQueries({ queryKey: ['/api/deals'] });
+      if (dealId) {
+        queryClient.invalidateQueries({ queryKey: ['/api/deals', dealId] });
+      }
+      
+      // Call onSave callback
+      if (onSave) {
+        onSave(savedDeal.id);
+      }
+      
+      // Navigation after save
+      if (!dealId) {
+        // For new deals, navigate to the edit page
+        setTimeout(() => {
+          setLocation(`/deals/${savedDeal.id}`);
+        }, 1500); // Delay to show the success toast
+      }
+      // For existing deals, stay on the same page
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: `Failed to ${dealId ? 'update' : 'save'} deal. Please try again.`,
+        variant: "destructive"
+      });
+    }
   });
+
+  const handleSave = () => {
+    const title = dealTitle || dealData.propertyDetails.address || 'Untitled Deal';
+    saveDealMutation.mutate({ data: dealData, title });
+  };
 
   const handlePropertyDetailsChange = (propertyDetails: PropertyDetails) => {
     setDealData(prev => ({
@@ -116,11 +202,12 @@ export default function PropertyDetailsForm() {
     setCurrentStep(stepId);
   };
 
-  const canNextStep1 = dealData.propertyDetails.address.trim().length > 0;
+  const canNextStep1 = dealTitle.trim().length > 0 && dealData.propertyDetails.address.trim().length > 0;
   const canNextStep2 = dealData.financing.purchasePrice > 0 && dealData.financing.interestRate > 0;
   const canNextStep3 = true; // Development costs are optional
   
   const canNext = currentStep === 1 ? canNextStep1 : currentStep === 2 ? canNextStep2 : canNextStep3;
+  const hasValidData = canNextStep1; // At minimum, need title and address to save
 
   return (
     <div className="space-y-6">
@@ -138,6 +225,8 @@ export default function PropertyDetailsForm() {
             <PropertyDetailsStep
               data={dealData.propertyDetails}
               onChange={handlePropertyDetailsChange}
+              title={dealTitle}
+              onTitleChange={setDealTitle}
             />
           </div>
         )}
@@ -163,13 +252,29 @@ export default function PropertyDetailsForm() {
 
       {/* Navigation - visible on desktop, modified for mobile */}
       <div className="hidden md:block">
-        <StepNavigation
-          currentStep={currentStep}
-          totalSteps={steps.length}
-          onNext={handleNext}
-          onPrevious={handlePrevious}
-          canNext={canNext}
-        />
+        <div className="flex items-center justify-between">
+          <StepNavigation
+            currentStep={currentStep}
+            totalSteps={steps.length}
+            onNext={handleNext}
+            onPrevious={handlePrevious}
+            canNext={canNext}
+          />
+          <Button
+            onClick={handleSave}
+            disabled={!hasValidData || saveDealMutation.isPending}
+            variant="outline"
+            data-testid="button-save-desktop"
+            className="ml-4"
+          >
+            {saveDealMutation.isPending ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <Save className="w-4 h-4 mr-2" />
+            )}
+            {dealId ? "Update Deal" : "Save Deal"}
+          </Button>
+        </div>
       </div>
 
       {/* Mobile navigation */}
@@ -177,35 +282,45 @@ export default function PropertyDetailsForm() {
         <div className="sticky bottom-0 bg-background border-t border-border p-4 z-50">
           <div className="flex gap-3">
             {currentStep > 1 && (
-              <button
+              <Button
                 onClick={handlePrevious}
-                className="flex-1 bg-secondary text-secondary-foreground py-3 px-4 rounded-md font-medium transition-all duration-200 hover:bg-secondary/80 active:scale-95"
+                variant="secondary"
+                className="flex-1 py-3 px-4 font-medium"
                 data-testid="button-previous-mobile"
-                style={{ pointerEvents: 'auto' }}
               >
                 Previous
-              </button>
+              </Button>
             )}
             
             {currentStep < steps.length ? (
-              <button
+              <Button
                 onClick={handleNext}
                 disabled={!canNext}
-                className="flex-1 bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium transition-all duration-200 hover:bg-primary/80 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
+                variant="default"
+                className="flex-1 py-3 px-4 font-medium"
                 data-testid="button-next-mobile"
-                style={{ pointerEvents: canNext ? 'auto' : 'none' }}
               >
                 Next
-              </button>
+              </Button>
             ) : (
-              <button
-                onClick={() => console.log("Deal saved as draft")}
-                className="flex-1 bg-primary text-primary-foreground py-3 px-4 rounded-md font-medium transition-all duration-200 hover:bg-primary/80 active:scale-95"
+              <Button
+                onClick={handleSave}
+                disabled={!hasValidData || saveDealMutation.isPending}
+                className="flex-1 py-3 px-4 font-medium"
                 data-testid="button-save-mobile"
-                style={{ pointerEvents: 'auto' }}
               >
-                Save Draft
-              </button>
+                {saveDealMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4 mr-2" />
+                    {dealId ? "Update Deal" : "Save Deal"}
+                  </>
+                )}
+              </Button>
             )}
           </div>
         </div>
